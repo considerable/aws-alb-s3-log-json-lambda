@@ -19,6 +19,8 @@ This solution is designed as a shared Lambda pipeline with separate deployment c
 The Lambda function runs on a schedule, reads gzipped ALB access logs from a centralized S3 bucket, parses and enriches each log line, and emits structured JSON records to CloudWatch Logs.
 Duplicate processing is prevented by tracking processed S3 objects in DynamoDB, and optional notifications can be sent through SNS.
 
+The diagram uses a smaller set of color groups for readability: source/storage nodes, compute/processing nodes, and output/notification nodes.
+
 ```mermaid
 flowchart TD
     A["ALB access logs"] -->|Cross-Region replication / consolidation| B["S3 bucket"]
@@ -27,13 +29,13 @@ flowchart TD
     D --> E["CloudWatch Logs JSON"]
     D --> F["DynamoDB processed file tracker"]
     D -->|optional| G["SNS notifications"]
-    style A fill:#f8f8f2,stroke:#333,stroke-width:1px
-    style B fill:#8be9fd,stroke:#333,stroke-width:1px
-    style C fill:#50fa7b,stroke:#333,stroke-width:1px
-    style D fill:#bd93f9,stroke:#333,stroke-width:1px
-    style E fill:#f1fa8c,stroke:#333,stroke-width:1px
-    style F fill:#ff79c6,stroke:#333,stroke-width:1px
-    style G fill:#ffb86c,stroke:#333,stroke-width:1px
+    style A fill:#fff9c4,stroke:#8b6b3f,stroke-width:1px
+    style B fill:#ffecb3,stroke:#8b6b3f,stroke-width:1px
+    style C fill:#ffe0b2,stroke:#8b6b3f,stroke-width:1px
+    style D fill:#ffd54f,stroke:#8b6b3f,stroke-width:1px
+    style E fill:#c5e1a5,stroke:#659b42,stroke-width:1px
+    style F fill:#b2dfdb,stroke:#388e8e,stroke-width:1px
+    style G fill:#ffccbc,stroke:#8b6b3f,stroke-width:1px
 ```
 
 ## Required Lambda Environment Variables
