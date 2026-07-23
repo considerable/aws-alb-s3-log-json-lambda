@@ -28,7 +28,7 @@ flowchart TD
     C --> D["Parse + enrich ALB log entries"]
     D --> E["CloudWatch Logs JSON"]
     D --> F["DynamoDB processed file tracker"]
-    D -->|optional| G["SNS notifications"]
+    D -.-> G["SNS notifications (optional)"]
     style A fill:#fff9c4,stroke:#8b6b3f,stroke-width:1px
     style B fill:#ffecb3,stroke:#8b6b3f,stroke-width:1px
     style C fill:#ffe0b2,stroke:#8b6b3f,stroke-width:1px
