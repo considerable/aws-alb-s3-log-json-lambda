@@ -13,6 +13,29 @@ This repository uses a single shared Lambda codebase under `lambda_assets/` with
 - `manual_test/` - optional AWS CLI scripts for invoking and monitoring the Lambda.
 - `env.example` - example local environment variables. Do not commit real credentials.
 
+## Architecture
+
+This solution is designed as a shared Lambda pipeline with separate deployment configuration for `dev` and `prod`.
+The Lambda function runs on a schedule, reads gzipped ALB access logs from a centralized S3 bucket, parses and enriches each log line, and emits structured JSON records to CloudWatch Logs.
+Duplicate processing is prevented by tracking processed S3 objects in DynamoDB, and optional notifications can be sent through SNS.
+
+```mermaid
+flowchart TD
+    A["ALB access logs"] -->|Cross-Region replication / consolidation| B["S3 bucket"]
+    B -->|Scheduled Lambda trigger| C["Lambda function"]
+    C --> D["Parse + enrich ALB log entries"]
+    D --> E["CloudWatch Logs JSON"]
+    D --> F["DynamoDB processed file tracker"]
+    D -->|optional| G["SNS notifications"]
+    style A fill:#f8f8f2,stroke:#333,stroke-width:1px
+    style B fill:#8be9fd,stroke:#333,stroke-width:1px
+    style C fill:#50fa7b,stroke:#333,stroke-width:1px
+    style D fill:#bd93f9,stroke:#333,stroke-width:1px
+    style E fill:#f1fa8c,stroke:#333,stroke-width:1px
+    style F fill:#ff79c6,stroke:#333,stroke-width:1px
+    style G fill:#ffb86c,stroke:#333,stroke-width:1px
+```
+
 ## Required Lambda Environment Variables
 
 - `S3_BUCKET` - S3 bucket containing consolidated ALB logs.
