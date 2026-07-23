@@ -1,0 +1,31 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Python syntax
+        run: python3 -m py_compile lambda_assets/lambda_function.py
+
+      - name: Validate JSON
+        run: |
+          python3 -m json.tool config/dev/scheduler-alb-s3-log-json-lambda.json >/dev/null
+          python3 -m json.tool config/prod/scheduler-alb-s3-log-json-lambda.json >/dev/null
+          python3 -m json.tool policies/kms-policy.json >/dev/null
+          python3 -m json.tool manual_test/test-event.json >/dev/null
+          python3 -m json.tool manual_test/test-specific-files-event.json >/dev/null
+
+      - name: Validate shell scripts
+        run: bash -n manual_test/*.sh

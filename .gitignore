@@ -1,0 +1,25 @@
+# AWS Lambda test artifacts
+response.json
+query_results.json
+
+# Python artifacts
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Environment files
+.env
+
+# Packages
+*.zip
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+__MACOSX/
+
+# VS Code
+.vscode/
+*.code-workspace

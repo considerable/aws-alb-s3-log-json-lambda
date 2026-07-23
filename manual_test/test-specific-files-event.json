@@ -1,0 +1,5 @@
+{
+    "specificFiles": [
+        "AWSLogs/123456789012/elasticloadbalancing/us-west-2/2026/01/01/example_alb_log.log.gz"
+    ]
+}

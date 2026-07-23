@@ -1,0 +1,103 @@
+{
+    "210987654321": {
+        "stack_id": "scheduler-alb-s3-log-json-lambda",
+        "resource_prefix": "prod",
+        "aws_region": "us-west-2",
+        "vpc": {
+            "name": "prod-vpc",
+            "id": "vpc-0fedcba9876543210"
+        },
+        "resources": [
+            {
+                "resource_type": "aws_lambda",
+                "resource_id": "scheduler-alb-s3-log-json-lambda",
+                "handler": "lambda_function.lambda_handler",
+                "description": "Scheduled trigger for ALB log processing Lambda",
+                "vpc_subnets": [
+                    {
+                        "id": "subnet-0fedcba9876543210",
+                        "zone": "us-west-2a"
+                    },
+                    {
+                        "id": "subnet-0fedcba9876543211",
+                        "zone": "us-west-2b"
+                    }
+                ],
+                "security_group_id": "${scheduler-alb-s3-log-json-lambda:scheduler-alb-s3-log-json-lambda-sg:sg_id}",
+                "code_path_local": "lambda_assets",
+                "runtime": "PYTHON_3.12",
+                "schedule_expression": "rate(6 minutes)",
+                "timeout": 900,
+                "role_arn": "${scheduler-alb-s3-log-json-lambda:scheduler-alb-s3-log-json-lambda-role:arn}",
+                "env_vars": {
+                    "AWS_ACCOUNT_ID": "210987654321",
+                    "S3_BUCKET": "prod-alb-log-bucket",
+                    "ALB_LOG_REGIONS": "us-west-2,us-east-1,us-east-2",
+                    "ELB_REGION_MAPPING": "{\"app/prod-example-alb/west2\":\"us-west-2\",\"app/prod-example-alb/east1\":\"us-east-1\",\"app/prod-example-alb/east2\":\"us-east-2\"}",
+                    "SNS_TOPIC_ARN": "arn:aws:sns:us-west-2:210987654321:prod-cloudwatch-notifications",
+                    "PROCESSED_FILES_TABLE": "prod-alb-log-processed-files",
+                    "DEBUG": "0"
+                },
+                "tags": {
+                    "runtime": "python",
+                    "environment": "prod",
+                    "created-by": "public-repo-template"
+                }
+            },
+            {
+                "resource_type": "aws_iam",
+                "resource_id": "scheduler-alb-s3-log-json-lambda-role",
+                "assume_role_principal": "lambda.amazonaws.com",
+                "policies": [
+                    {
+                        "managed_policy_arns": [
+                            "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+                            "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess",
+                            "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole",
+                            "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess",
+                            "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess",
+                            "arn:aws:iam::aws:policy/AmazonSNSFullAccess",
+                            "arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess"
+                        ]
+                    },
+                    {
+                        "inline_policies": [
+                            {
+                                "name": "KMSKeyAccess",
+                                "path": "policies/kms-policy.json"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "resource_type": "aws_dynamodb",
+                "resource_id": "ddb",
+                "name_override": "prod-alb-log-processed-files",
+                "partition_key": {
+                    "name": "file_key",
+                    "type": "S"
+                },
+                "ttl_attribute": "ttl",
+                "billing_mode": "pay_per_request",
+                "cmk_arn": "arn:aws:kms:us-west-2:210987654321:key/00000000-0000-0000-0000-000000000000",
+                "tags": {
+                    "environment": "prod",
+                    "purpose": "ALB log processing deduplication"
+                }
+            },
+            {
+                "resource_type": "aws_ec2",
+                "resource_id": "scheduler-alb-s3-log-json-lambda-sg",
+                "allow_all_outbound": true,
+                "ingress": [
+                    {
+                        "type": "ipsource",
+                        "peer": "10.0.0.0/16",
+                        "port": 443
+                    }
+                ]
+            }
+        ]
+    }
+}
